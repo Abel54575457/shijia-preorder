@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【校內團購＆全台宅配】阿嘟與罔市「紅麗旺」小番茄｜南大附中大學長・蜂場隔壁長大的草生栽培</title>
+  <meta name="description" content="南大附中大學長（蕃茄老闆）栽種「阿嘟與罔市」紅麗旺小番茄預購！果實飽滿、酸甜平衡且帶有獨特濃郁果香，加上蜂場隔壁蜜蜂自然授粉與草生栽培，風味與一般小番茄截然不同。校內自取（12/30週三中午）1盒$80、2盒優惠$150；宅配郵寄（全台可寄送）整箱1箱$400＋郵資$150，每箱含運$550。">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Quicksand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase Compat SDKs (V10) - 與釋迦預購網站相同雙模式架構 -->
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vine: {
+              50: '#f3f8f3',
+              100: '#e2efe3',
+              200: '#c6dfc8',
+              300: '#9ac69e',
+              400: '#67a56e',
+              500: '#45874d',
+              600: '#346b3b',
+              700: '#2b5530',
+              800: '#244528',
+              900: '#1e3922',
+              950: '#0f2012',
+            },
+            tomato: {
+              50: '#fff5f5',
+              100: '#ffe3e3',
+              200: '#ffc9c9',
+              300: '#ffa8a8',
+              400: '#ff6b6b',
+              500: '#e63946',
+              600: '#c92a2a',
+              700: '#a61e1e',
+              800: '#861919',
+              900: '#691414',
+              950: '#3b0909',
+            },
+            honey: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f',
+            }
+          },
+          fontFamily: {
+            sans: ['Noto Sans TC', 'Quicksand', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Quicksand', sans-serif;
+    }
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 0 12px rgba(230, 57, 70, 0);
+      }
+    }
+    .pulse-glow {
+      animation: pulseGlow 2.2s infinite;
+    }
+    /* Hide number input arrows for cleaner custom stepper */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-honey-50/40 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Mode Status Badge (Offline Demo vs Cloud) -->
+  <div id="mode-badge" class="hidden fixed bottom-4 left-4 z-30 bg-amber-600/90 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg backdrop-blur-sm border border-amber-400 flex items-center gap-1.5">
+    <span>⚙️ 本機展示模式 (localStorage 暫存)</span>
+  </div>
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-gradient-to-r from-tomato-700 via-tomato-600 to-honey-600 text-white text-center py-2.5 px-4 text-xs sm:text-sm font-medium z-30 relative shadow-sm">
+    <div class="max-w-6xl mx-auto flex items-center justify-center gap-2 flex-wrap">
+      <span class="flex h-2 w-2 relative">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-honey-200 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2 w-2 bg-honey-300"></span>
+      </span>
+      <span>🍅 <strong>阿嘟與罔市「紅麗旺」小番茄預購</strong>｜校內自取 1盒 $80・2盒優惠 $150（12/30 中午）｜全台宅配郵寄 整箱 $400＋郵資 $150（每箱含運 $550）</span>
+    </div>
+  </div>
+
+  <main class="flex-grow">
+
+    <!-- Hero Header -->
+    <header class="relative bg-vine-950 text-white overflow-hidden min-h-[82vh] flex items-center">
+      <!-- Background Image with warm overlay -->
+      <div class="absolute inset-0 z-0">
+        <img src="images/tomato_harvest.jpg" alt="同學於番茄園現採阿嘟與罔市小番茄" class="w-full h-full object-cover object-[50%_35%] opacity-40 filter blur-[2px] scale-105">
+        <div class="absolute inset-0 bg-gradient-to-t from-vine-950 via-vine-950/75 to-tomato-950/55"></div>
+      </div>
+
+      <div class="max-w-5xl mx-auto px-6 py-16 md:py-20 relative z-10 text-center">
+        <!-- Badge -->
+        <span class="inline-flex items-center gap-2 bg-honey-100 text-honey-900 font-bold px-4 py-1.5 rounded-full text-xs sm:text-sm md:text-base mb-6 shadow-md border border-honey-300">
+          🐝 南大附中大學長（蕃茄老闆）栽種 ‧ 嚴選「紅麗旺」品種 ‧ 蜂場隔壁草生栽培
+        </span>
+
+        <h1 class="text-3xl sm:text-4xl md:text-6xl font-black leading-tight tracking-wide mb-5">
+          阿嘟與罔市｜紅麗旺小番茄<br>
+          <span class="text-honey-300 relative inline-block mt-1 text-2xl sm:text-3xl md:text-5xl">
+            蜂場隔壁長大的獨特濃郁果香
+            <span class="absolute -bottom-1 left-0 w-full h-2 bg-tomato-500/40 rounded-full"></span>
+          </span>
+        </h1>
+
+        <p class="text-base sm:text-lg md:text-xl text-vine-100 max-w-2xl mx-auto mb-9 leading-relaxed font-light">
+          嚴選口味非常特別的<strong class="text-honey-300 font-bold">「紅麗旺」</strong>小番茄——果實飽滿、酸甜平衡且帶有獨特濃郁果香，加上生長在蜂場隔壁、由蜜蜂自然授粉與草生栽培，風味與一般小番茄截然不同！<br class="hidden sm:inline">
+          校內自取 <strong class="text-white font-semibold">1 盒 NT$80、2 盒優惠 NT$150</strong>；全台宅配 <strong class="text-honey-300 font-semibold">整箱 $400＋郵資 $150（含運 $550）</strong>！
+        </p>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+          <a href="#order-form-section" class="w-full sm:w-auto px-8 py-4 bg-tomato-500 hover:bg-tomato-600 active:scale-95 transition-all text-white text-lg font-bold rounded-2xl shadow-lg pulse-glow flex items-center justify-center gap-2">
+            🍅 立即填寫預購單
+          </a>
+          <a href="#story-section" class="w-full sm:w-auto px-8 py-4 bg-white/10 hover:bg-white/20 active:scale-95 transition-all text-white text-lg font-medium rounded-2xl border border-white/25 backdrop-blur-sm flex items-center justify-center gap-2">
+            📸 看看實拍與園區故事
+          </a>
+        </div>
+
+        <!-- Quick Highlights -->
+        <div class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto text-sm text-vine-100">
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-3">
+            <div class="text-honey-300 font-bold text-base">校內自取 1盒 $80 ／ 2盒 $150</div>
+            <div class="text-xs text-vine-200 mt-0.5">12/30（三）中午南大附中校內領取</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-3">
+            <div class="text-honey-300 font-bold text-base">宅配郵寄 每箱含運 $550</div>
+            <div class="text-xs text-vine-200 mt-0.5">整箱 $400＋郵資 $150（全台可寄送）</div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-3">
+            <div class="text-honey-300 font-bold text-base">蜂場隔壁・草生栽培</div>
+            <div class="text-xs text-vine-200 mt-0.5">多盒／多箱皆可自動依方案計價</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Story, Real Photos & Product Specs Section -->
+    <section id="story-section" class="py-16 md:py-24 bg-white">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+
+          <!-- Left Column: Story + Field Photos -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 text-tomato-600 font-bold text-sm tracking-widest uppercase">
+              <span class="w-8 h-0.5 bg-tomato-500"></span> 關於阿嘟與罔市「紅麗旺」小番茄
+            </div>
+
+            <h2 class="text-2xl md:text-4xl font-bold text-slate-900 leading-tight">
+              「在蜂場隔壁長大的紅麗旺小番茄，<br class="hidden md:inline">酸甜平衡、濃郁果香與眾不同。」
+            </h2>
+
+            <div class="text-slate-600 leading-relaxed space-y-4 text-base md:text-lg font-light">
+              <p>
+                這片結實纍纍的番茄園，由我們<strong class="text-slate-800 font-semibold">南大附中大學長（蕃茄老闆）</strong>親自耕作照顧，特別選種風味極佳的<strong class="text-tomato-700 font-bold">「紅麗旺」小番茄</strong>。這個品種的口味非常特別——<strong class="text-slate-800 font-semibold">果實飽滿、酸甜平衡且帶有獨特濃郁果香</strong>，一口咬下就能感受到飽滿果汁與鮮明香氣在嘴裡散開！
+              </p>
+              <p>
+                更難得的是，園區緊鄰著養蜂場，透過<strong class="text-honey-700 font-semibold">蜜蜂自然穿梭授粉</strong>，再加上友善土地的<strong class="text-vine-700 font-semibold">草生栽培</strong>，讓「紅麗旺」累積出更深厚豐富的風味層次，吃起來<strong class="text-tomato-700 font-semibold">與一般市面上的小番茄截然不同</strong>！
+              </p>
+              <p>
+                盒上印著兩隻超可愛的毛孩「<strong class="text-tomato-700 font-semibold">阿嘟與罔市</strong>」與小蜜蜂圖樣，正是園區日常最溫暖的陪伴。日前師生也親自前往番茄園體驗現採，現場吃過都讚不絕口！
+              </p>
+              <div class="bg-tomato-50/70 border border-tomato-200 px-5 py-4 rounded-2xl text-slate-800 text-sm md:text-base space-y-1.5">
+                <div class="font-bold text-tomato-700 flex items-center gap-1.5">
+                  🍅 為什麼「紅麗旺」小番茄特別好吃？
+                </div>
+                <p class="text-slate-700 font-normal leading-relaxed">
+                  嚴選<strong>「紅麗旺」</strong>品種天生具備<strong>果實飽滿、酸甜完美平衡與獨特濃郁果香</strong>；搭配<strong>蜂場隔壁蜜蜂自然授粉</strong>與<strong>草生栽培</strong>雙重加持，造就與一般小番茄截然不同的驚豔風味！
+                </p>
+              </div>
+              <p class="bg-honey-50 border-l-4 border-honey-400 px-4 py-3 rounded-r-xl text-slate-800 text-base">
+                🎁 <strong>雙方案預購價：</strong>校內自取（12/30 中午）單買 <strong>1 盒 NT$80</strong>、<strong>2 盒優惠 NT$150</strong>（多盒自動累計優惠）；全台宅配郵寄 <strong>整箱 1 箱 NT$400＋郵資 NT$150（每箱含運合計 NT$550）</strong>，外縣市親友也能輕鬆品嚐！
+              </p>
+            </div>
+
+            <!-- Authentic Photos Grid -->
+            <div class="pt-2">
+              <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-2">
+                📸 園區現場實拍（點擊照片可放大）
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button type="button" onclick="openPhotoModal('images/tomato_harvest.jpg', '番茄園現採實況：晴空藍天下走進草生栽培番茄園，親手採摘紅潤飽滿的小番茄！')"
+                  class="group relative rounded-2xl overflow-hidden shadow-md border border-slate-100 text-left focus:outline-none focus:ring-2 focus:ring-tomato-500">
+                  <div class="aspect-[4/3] overflow-hidden bg-slate-100">
+                    <img src="images/tomato_harvest.jpg" alt="同學於番茄園現採阿嘟與罔市小番茄" class="w-full h-full object-cover object-[50%_42%] group-hover:scale-105 transition-transform duration-300">
+                  </div>
+                  <div class="p-3 bg-vine-50/80 text-xs text-slate-700 font-medium flex items-center justify-between">
+                    <span>🌱 番茄園現採實況</span>
+                    <span class="text-tomato-600 font-bold">放大查看 ↗</span>
+                  </div>
+                </button>
+
+                <button type="button" onclick="openPhotoModal('images/tomato_group.jpg', '南大附中全班大合照：人手一盒阿嘟與罔市小番茄，產地現採超滿足！')"
+                  class="group relative rounded-2xl overflow-hidden shadow-md border border-slate-100 text-left focus:outline-none focus:ring-2 focus:ring-tomato-500">
+                  <div class="aspect-[4/3] overflow-hidden bg-slate-100">
+                    <img src="images/tomato_group.jpg" alt="全班大合照" class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300">
+                  </div>
+                  <div class="p-3 bg-vine-50/80 text-xs text-slate-700 font-medium flex items-center justify-between">
+                    <span>🏫 師生園區大合照</span>
+                    <span class="text-tomato-600 font-bold">放大查看 ↗</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Product Card -->
+          <div class="lg:col-span-5">
+            <div class="bg-gradient-to-b from-tomato-50/70 to-honey-50/70 rounded-3xl p-6 shadow-xl border border-tomato-100 hover:shadow-2xl transition-all duration-300">
+              <button type="button" onclick="openPhotoModal('images/tomato_box.jpg', '阿嘟與罔市「紅麗旺」小番茄實品盒裝：蜂場隔壁長大・草生栽培，果實飽滿紅亮、果香濃郁！')"
+                class="w-full relative rounded-2xl overflow-hidden mb-6 aspect-[16/10] shadow-md group block focus:outline-none focus:ring-2 focus:ring-tomato-500">
+                <img src="images/tomato_box.jpg" alt="阿嘟與罔市紅麗旺小番茄盒特寫" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                <span class="absolute top-3 right-3 bg-tomato-600 text-white font-bold px-3 py-1 rounded-lg text-xs sm:text-sm shadow">
+                  2盒$150 ／ 宅配含運$550
+                </span>
+                <span class="absolute bottom-2.5 left-2.5 bg-black/55 text-white text-[11px] px-2.5 py-1 rounded-full backdrop-blur-sm">
+                  🔍 點擊放大看實品盒裝
+                </span>
+              </button>
+
+              <h3 class="text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
+                📦 預購商品規格與方案
+              </h3>
+
+              <ul class="space-y-3 text-slate-700 text-sm md:text-base">
+                <li class="flex justify-between gap-4 py-2 border-b border-tomato-100">
+                  <span class="text-slate-500 shrink-0">商品名稱</span>
+                  <span class="font-bold text-slate-900 text-right">阿嘟與罔市 小番茄</span>
+                </li>
+                <li class="flex justify-between gap-4 py-2 border-b border-tomato-100">
+                  <span class="text-slate-500 shrink-0">番茄品種</span>
+                  <span class="font-bold text-tomato-700 text-right">紅麗旺小番茄</span>
+                </li>
+                <li class="flex justify-between gap-4 py-2 border-b border-tomato-100">
+                  <span class="text-slate-500 shrink-0">風味特色</span>
+                  <span class="font-semibold text-slate-900 text-right">果實飽滿・酸甜平衡・獨特濃郁果香</span>
+                </li>
+                <li class="flex justify-between gap-4 py-2 border-b border-tomato-100">
+                  <span class="text-slate-500 shrink-0">栽種方式</span>
+                  <span class="font-semibold text-vine-700 text-right">蜂場隔壁蜜蜂自然授粉・草生栽培</span>
+                </li>
+                <li class="flex justify-between gap-4 py-2 border-b border-tomato-100">
+                  <span class="text-slate-500 shrink-0">栽種農家</span>
+                  <span class="font-semibold text-slate-900 text-right">南大附中大學長（蕃茄老闆）</span>
+                </li>
+                <li class="flex justify-between gap-4 py-2 border-b border-tomato-100">
+                  <span class="text-slate-500 shrink-0">校內自取價</span>
+                  <span class="font-bold text-tomato-600 text-right">1 盒 $80 ／ 2 盒優惠 $150</span>
+                </li>
+                <li class="flex justify-between gap-4 py-2 border-b border-tomato-100">
+                  <span class="text-slate-500 shrink-0">宅配郵寄價</span>
+                  <span class="font-bold text-honey-700 text-right">整箱 $400＋郵資 $150（含運 $550/箱）</span>
+                </li>
+                <li class="flex justify-between gap-4 py-2">
+                  <span class="text-slate-500 shrink-0">取貨／配送</span>
+                  <span class="font-semibold text-slate-900 text-right">12/30（三）中午校內自取 ／ 全台宅配</span>
+                </li>
+              </ul>
+
+              <a href="#order-form-section" class="mt-6 w-full py-3.5 bg-tomato-600 hover:bg-tomato-700 text-white font-bold rounded-xl shadow flex items-center justify-center gap-2 transition-all active:scale-95">
+                ✍️ 我要預購（自動計算優惠價）
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-16 bg-vine-50/70 border-t border-b border-vine-100">
+      <div class="max-w-6xl mx-auto px-6">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <h2 class="text-2xl md:text-3xl font-bold text-slate-900 mb-3">為什麼大家搶著團購「紅麗旺」？</h2>
+          <p class="text-slate-500 font-light">獨特濃郁果香與一般小番茄截然不同，學長把關品質，校內自取與全台宅配都超方便！</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-white rounded-2xl p-7 shadow-md border border-tomato-100/80 hover:-translate-y-1 transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-tomato-100 text-tomato-600 flex items-center justify-center mb-5 text-2xl">
+              🍅
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">嚴選「紅麗旺」獨特風味</h3>
+            <p class="text-slate-600 text-sm leading-relaxed font-light">
+              「紅麗旺」品種口味非常特別——果實飽滿、酸甜平衡且帶有獨特濃郁果香，風味與一般小番茄截然不同！
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-7 shadow-md border border-vine-100/70 hover:-translate-y-1 transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-honey-100 text-honey-600 flex items-center justify-center mb-5 text-2xl">
+              🐝
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">蜂場隔壁自然授粉</h3>
+            <p class="text-slate-600 text-sm leading-relaxed font-light">
+              番茄園就在養蜂場旁，由小蜜蜂自然穿梭授粉，讓每顆紅麗旺果實更加飽滿多汁、香氣更迷人有層次。
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-7 shadow-md border border-vine-100/70 hover:-translate-y-1 transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-vine-100 text-vine-700 flex items-center justify-center mb-5 text-2xl">
+              🌿
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">草生栽培新鮮現採</h3>
+            <p class="text-slate-600 text-sm leading-relaxed font-light">
+              堅持友善土地的草生栽培方式，保留自然生態循環；出貨前新鮮採收裝盒，師生與親友都吃得安心又健康。
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-7 shadow-md border border-vine-100/70 hover:-translate-y-1 transition-all duration-300">
+            <div class="w-12 h-12 rounded-xl bg-tomato-100 text-tomato-600 flex items-center justify-center mb-5 text-2xl">
+              🏷️
+            </div>
+            <h3 class="text-lg font-bold text-slate-900 mb-2">雙盒優惠 &amp; 整箱宅配</h3>
+            <p class="text-slate-600 text-sm leading-relaxed font-light">
+              校內自取單盒 $80、兩盒優惠 $150 自動計價；全台宅配提供整箱 $400＋郵資 $150（每箱含運 $550），多箱依箱數計算！
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Important Campus Pickup Notice -->
+    <section class="py-14 bg-white">
+      <div class="max-w-4xl mx-auto px-6">
+        <div class="bg-gradient-to-br from-honey-50 to-tomato-50/40 rounded-3xl p-7 md:p-8 border-2 border-honey-200 shadow-md">
+          <h2 class="text-xl md:text-2xl font-bold text-honey-900 mb-5 flex items-center gap-2">
+            📌 預購方案與取貨／宅配注意事項（下單前請確認）
+          </h2>
+
+          <div class="space-y-4 text-slate-700 text-sm md:text-base leading-relaxed">
+            <div class="flex gap-3.5">
+              <span class="shrink-0 text-xl">🏫</span>
+              <div>
+                <h4 class="font-bold text-slate-900">校內自取方案（2026/12/30 週三中午・南大附中自取）</h4>
+                <p class="font-light text-slate-600">
+                  預計於 <strong class="text-tomato-700 font-bold">2026/12/30（下週三）中午</strong> 到貨並於南大附中校內指定地點自取（取貨現場付現）。單買 <strong>1 盒 NT$80</strong>，每 <strong>2 盒優惠 NT$150</strong>（例：3 盒 = $230、4 盒 = $300），如需由同學或同仁代領請於備註註明。
+                </p>
+              </div>
+            </div>
+
+            <div class="flex gap-3.5">
+              <span class="shrink-0 text-xl">📦</span>
+              <div>
+                <h4 class="font-bold text-slate-900">宅配郵寄方案（全台可寄送）</h4>
+                <p class="font-light text-slate-600">
+                  外縣市或需直接宅配到府者請選擇「宅配郵寄」，以整箱出貨：<strong class="text-tomato-700 font-bold">整箱 1 箱 NT$400，郵資 NT$150（每箱含運合計 NT$550）</strong>；若訂購多箱依箱數計算（例：2 箱含運 $1,100、3 箱含運 $1,650）。表單需填寫完整收件地址，送出後將由團購主聯繫確認付款與寄送事宜。
+                </p>
+              </div>
+            </div>
+
+            <div class="flex gap-3.5">
+              <span class="shrink-0 text-xl">🧮</span>
+              <div>
+                <h4 class="font-bold text-slate-900">自動計價與聯繫通知</h4>
+                <p class="font-light text-slate-600">
+                  系統將依您選擇的「校內自取」或「宅配郵寄」自動計算優惠金額與郵資，請務必留下正確聯絡手機或 LINE ID，以便到貨取貨通知或宅配對帳聯繫。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Pre-order Form Section -->
+    <section id="order-form-section" class="py-16 md:py-24 bg-gradient-to-b from-vine-50/70 to-tomato-50/50">
+      <div class="max-w-3xl mx-auto px-6">
+        <div class="bg-white rounded-3xl p-7 sm:p-10 md:p-12 shadow-xl border border-tomato-100">
+
+          <!-- Form Header -->
+          <div class="text-center mb-9 border-b border-slate-100 pb-7">
+            <h2 class="text-2xl md:text-3xl font-black text-slate-900 mb-2 flex items-center justify-center gap-2">
+              <span>✍️</span> 「紅麗旺」小番茄預購登記表
+            </h2>
+            <p class="text-slate-500 text-sm md:text-base font-light">
+              請選擇「校內自取」或「宅配郵寄」，系統將自動計算優惠價格與含運總額！
+            </p>
+
+            <!-- Live Summary Pill -->
+            <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-3 bg-vine-50 border border-vine-200 rounded-full px-4 py-1.5 text-xs sm:text-sm">
+              <span class="text-slate-600 flex items-center gap-1.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                校內自取＆全台宅配開放預購中
+              </span>
+              <span class="h-3 w-px bg-vine-200 hidden sm:inline"></span>
+              <span class="font-bold text-vine-800">
+                目前已預購：<span id="total-booked-display" class="text-tomato-600 font-extrabold text-base">0</span> 份（盒／箱）
+              </span>
+            </div>
+          </div>
+
+          <form id="orderForm" class="space-y-6" onsubmit="event.preventDefault(); handleFormSubmit();">
+
+            <!-- Buyer Name & Unit -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label for="buyer-name" class="block text-slate-700 font-bold mb-2 text-sm md:text-base">
+                  訂購人姓名 <span class="text-tomato-600">*</span>
+                </label>
+                <input type="text" id="buyer-name" required
+                  class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-tomato-500 focus:border-transparent transition-all"
+                  placeholder="請輸入您的真實姓名">
+              </div>
+
+              <div>
+                <label for="buyer-unit" class="block text-slate-700 font-bold mb-2 text-sm md:text-base">
+                  班級／單位（校外可填親友／校友） <span class="text-tomato-600">*</span>
+                </label>
+                <input type="text" id="buyer-unit" required
+                  class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-tomato-500 focus:border-transparent transition-all"
+                  placeholder="例：餐旅二孝 / 教務處 / 校友或親友">
+              </div>
+            </div>
+
+            <!-- Contact: Phone / LINE -->
+            <div class="bg-slate-50/80 p-5 rounded-2xl border border-slate-200/80 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="text-slate-800 font-bold text-sm md:text-base">
+                  聯絡手機／Line <span class="text-tomato-600">*</span>
+                </label>
+                <span class="text-xs text-slate-500">手機或 LINE ID 至少填寫一項（建議皆填方便聯繫）</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label for="buyer-phone" class="block text-slate-600 font-semibold mb-1.5 text-xs md:text-sm">
+                    聯絡手機號碼
+                  </label>
+                  <input type="tel" id="buyer-phone"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-tomato-500 transition-all text-sm md:text-base"
+                    placeholder="例：0912345678">
+                </div>
+                <div>
+                  <label for="buyer-line" class="block text-slate-600 font-semibold mb-1.5 text-xs md:text-sm">
+                    LINE ID / 顯示名稱
+                  </label>
+                  <input type="text" id="buyer-line"
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-tomato-500 transition-all text-sm md:text-base"
+                    placeholder="例：your_line_id">
+                </div>
+              </div>
+              <p id="contact-warning" class="hidden text-tomato-600 text-xs sm:text-sm font-semibold"></p>
+            </div>
+
+            <!-- Delivery Method Selector -->
+            <div class="bg-vine-50/60 p-5 rounded-2xl border border-vine-200 space-y-4">
+              <label class="block text-slate-900 font-bold text-sm md:text-base">
+                取貨／配送方式 <span class="text-tomato-600">*</span>
+              </label>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <label id="method-card-campus" onclick="selectDeliveryMethod('campus')"
+                  class="relative flex items-start gap-3 p-4 rounded-2xl border-2 border-tomato-500 bg-white shadow-sm cursor-pointer transition-all">
+                  <input type="radio" id="delivery-campus" name="delivery-method" value="campus" checked
+                    onchange="selectDeliveryMethod('campus')"
+                    class="mt-1 h-4 w-4 text-tomato-600 focus:ring-tomato-500">
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-slate-900 text-sm sm:text-base">🏫 校內自取</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-vine-100 text-vine-800">免運費</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                      12/30（週三）中午・南大附中自取<br>
+                      <strong class="text-tomato-600">1 盒 $80 ／ 2 盒優惠 $150</strong>
+                    </p>
+                  </div>
+                </label>
+
+                <label id="method-card-delivery" onclick="selectDeliveryMethod('delivery')"
+                  class="relative flex items-start gap-3 p-4 rounded-2xl border border-slate-200 bg-white hover:border-tomato-300 cursor-pointer transition-all">
+                  <input type="radio" id="delivery-shipping" name="delivery-method" value="delivery"
+                    onchange="selectDeliveryMethod('delivery')"
+                    class="mt-1 h-4 w-4 text-tomato-600 focus:ring-tomato-500">
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-slate-900 text-sm sm:text-base">📦 宅配郵寄</span>
+                      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-honey-100 text-honey-800">全台可寄送</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                      整箱出貨・全台宅配郵寄<br>
+                      <strong class="text-tomato-600">整箱 $400＋郵資 $150（含運 $550/箱）</strong>
+                    </p>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Dynamic Shipping Address Field (Shown only when delivery is selected) -->
+              <div id="delivery-address-container" class="hidden pt-2 border-t border-vine-200/80">
+                <label for="delivery-address" class="block text-slate-800 font-bold mb-1.5 text-sm md:text-base">
+                  收件地址（宅配郵寄必填） <span class="text-tomato-600">*</span>
+                </label>
+                <input type="text" id="delivery-address"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-tomato-500 transition-all text-sm md:text-base"
+                  placeholder="請輸入完整收件地址（含郵遞區號、縣市、鄉鎮市區、路街巷弄號樓）">
+                <p class="text-xs text-slate-500 mt-1.5">
+                  🚚 請填寫正確收件地址與聯絡電話，若有多箱將依箱數計算郵資（每箱含運合計 NT$550）。
+                </p>
+                <p id="address-warning" class="hidden text-tomato-600 text-xs sm:text-sm mt-1.5 font-semibold"></p>
+              </div>
+            </div>
+
+            <!-- Quantity & Automatic Pricing -->
+            <div class="bg-gradient-to-br from-tomato-50/80 to-honey-50/80 p-6 rounded-2xl border border-tomato-200/70">
+              <label id="qty-section-label" class="block text-slate-900 font-bold mb-3 text-sm md:text-base">
+                訂購數量（校內自取：1 盒 $80 ｜ 2 盒優惠 $150） <span class="text-tomato-600">*</span>
+              </label>
+
+              <!-- Quick Plan Buttons -->
+              <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mb-4">
+                <button type="button" id="plan-btn-1" onclick="selectPresetQty(1)"
+                  class="plan-btn p-3 rounded-xl border-2 border-tomato-500 bg-white text-center transition-all shadow-sm">
+                  <div id="plan-1-title" class="font-bold text-slate-900 text-sm sm:text-base">1 盒</div>
+                  <div id="plan-1-price" class="text-xs text-tomato-600 font-bold mt-0.5">NT$ 80</div>
+                </button>
+
+                <button type="button" id="plan-btn-2" onclick="selectPresetQty(2)"
+                  class="plan-btn relative p-3 rounded-xl border border-slate-200 bg-white hover:border-tomato-300 text-center transition-all">
+                  <span id="plan-2-badge" class="absolute -top-2 right-2 bg-honey-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full shadow-sm">
+                    省 $10
+                  </span>
+                  <div id="plan-2-title" class="font-bold text-slate-900 text-sm sm:text-base">2 盒優惠</div>
+                  <div id="plan-2-price" class="text-xs text-tomato-600 font-bold mt-0.5">NT$ 150</div>
+                </button>
+
+                <button type="button" id="plan-btn-custom" onclick="focusCustomQty()"
+                  class="plan-btn p-3 rounded-xl border border-slate-200 bg-white hover:border-tomato-300 text-center transition-all">
+                  <div id="plan-custom-title" class="font-bold text-slate-900 text-sm sm:text-base">自訂盒數</div>
+                  <div id="plan-custom-desc" class="text-xs text-slate-500 mt-0.5">多盒自動優惠</div>
+                </button>
+              </div>
+
+              <!-- Stepper + Direct Input -->
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="changeQuantity(-1)" aria-label="減少數量"
+                    class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95 transition-all text-xl font-bold flex items-center justify-center shadow-sm">
+                    -
+                  </button>
+                  <input type="number" id="order-qty" value="1" min="1" max="99" required
+                    oninput="handleDirectQtyInput()"
+                    class="w-20 h-11 bg-white rounded-xl border border-slate-300 text-center text-lg font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-tomato-500">
+                  <button type="button" onclick="changeQuantity(1)" aria-label="增加數量"
+                    class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 active:scale-95 transition-all text-xl font-bold flex items-center justify-center shadow-sm">
+                    +
+                  </button>
+                </div>
+                <span id="qty-unit-hint" class="text-slate-600 text-sm font-medium">盒（可直接輸入自訂盒數）</span>
+              </div>
+              <p id="qty-warning" class="hidden text-tomato-600 text-xs sm:text-sm mt-2 font-semibold"></p>
+
+              <!-- Dynamic Price Breakdown -->
+              <div class="mt-5 pt-4 border-t border-tomato-200/70 space-y-2">
+                <div class="flex items-center justify-between gap-3 text-xs sm:text-sm text-slate-600">
+                  <span class="shrink-0">計價明細</span>
+                  <span id="price-breakdown" class="font-semibold text-slate-800 text-right">單盒 × 1（$80）</span>
+                </div>
+                <div id="discount-row" class="hidden flex items-center justify-between text-xs sm:text-sm text-vine-700 bg-vine-100/70 px-3 py-1.5 rounded-lg">
+                  <span>🎉 已套用雙盒優惠</span>
+                  <span class="font-bold">現省 NT$ <span id="discount-saved">0</span> 元</span>
+                </div>
+                <div id="shipping-row" class="hidden flex items-center justify-between text-xs sm:text-sm text-honey-900 bg-honey-100/80 px-3 py-1.5 rounded-lg">
+                  <span>📦 宅配郵資（每箱 $150）</span>
+                  <span class="font-bold">NT$ <span id="shipping-fee-display">150</span> 元</span>
+                </div>
+                <div class="flex items-center justify-between pt-1">
+                  <span id="total-label" class="text-slate-800 font-bold text-sm sm:text-base">應付總金額（校內取貨付現）</span>
+                  <span class="text-slate-600 text-sm">
+                    NT$ <span id="subtotal-display" class="text-2xl sm:text-3xl font-black text-tomato-600">80</span> 元
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Pickup / Delivery Info Card -->
+            <div id="pickup-info-card" class="bg-vine-50/70 p-4 rounded-2xl border border-vine-200 flex items-start gap-3">
+              <span id="pickup-info-icon" class="text-xl mt-0.5">🏫</span>
+              <div class="text-xs sm:text-sm text-slate-700 space-y-1">
+                <div id="pickup-info-title" class="font-bold text-vine-900">校內自取時間與地點</div>
+                <p id="pickup-info-line1">預計取貨：<strong class="text-tomato-700">2026/12/30（下週三）中午</strong></p>
+                <p id="pickup-info-line2">取貨方式：<strong class="text-slate-900">南大附中校內指定地點自取（取貨付現）</strong></p>
+              </div>
+            </div>
+
+            <!-- Remarks -->
+            <div>
+              <label for="buyer-remarks" class="block text-slate-700 font-bold mb-2 text-sm md:text-base">
+                備註 <span class="text-slate-400 text-xs font-normal">（選填，例如同學代領、午休取貨提醒等）</span>
+              </label>
+              <textarea id="buyer-remarks" rows="3"
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-tomato-500 focus:border-transparent transition-all"
+                placeholder="例：若需由同班同學代領，或有其他想告訴團購主的話，請填寫於此"></textarea>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="pt-2">
+              <button type="submit" id="submit-btn"
+                class="w-full py-4 bg-tomato-600 hover:bg-tomato-700 active:scale-[0.99] transition-all text-white text-lg font-bold rounded-2xl shadow-lg hover:shadow-tomato-600/30 flex items-center justify-center gap-2">
+                核對預購明細 ➔
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Photo Lightbox Modal -->
+  <div id="photoModal" onclick="if(event.target === this) closePhotoModal()" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm hidden">
+    <div class="relative max-w-3xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl">
+      <button type="button" onclick="closePhotoModal()" class="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white font-bold flex items-center justify-center">✕</button>
+      <div class="bg-slate-950 flex items-center justify-center max-h-[75vh]">
+        <img id="photo-modal-img" src="" alt="" class="max-h-[75vh] w-auto object-contain">
+      </div>
+      <div id="photo-modal-caption" class="p-4 text-sm text-slate-700 font-medium bg-white"></div>
+    </div>
+  </div>
+
+  <!-- Modal 1: Confirm Details -->
+  <div id="confirmModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-md hidden">
+    <div class="bg-white rounded-3xl p-6 md:p-8 max-w-lg w-full shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-xl md:text-2xl font-black text-slate-900 mb-5 pb-3 border-b border-slate-100 flex items-center gap-2">
+        📋 核對您的預購明細
+      </h3>
+
+      <div class="space-y-3 mb-7 text-slate-700 text-sm md:text-base">
+        <div class="flex justify-between gap-4 border-b border-slate-50 pb-2">
+          <span class="text-slate-400 shrink-0">訂購人姓名</span>
+          <span class="font-bold text-slate-900 text-right" id="m-name"></span>
+        </div>
+        <div class="flex justify-between gap-4 border-b border-slate-50 pb-2">
+          <span class="text-slate-400 shrink-0">班級／單位</span>
+          <span class="font-bold text-slate-900 text-right" id="m-unit"></span>
+        </div>
+        <div class="flex justify-between gap-4 border-b border-slate-50 pb-2">
+          <span class="text-slate-400 shrink-0">聯絡手機</span>
+          <span class="font-semibold text-slate-800 text-right" id="m-phone">--</span>
+        </div>
+        <div class="flex justify-between gap-4 border-b border-slate-50 pb-2">
+          <span class="text-slate-400 shrink-0">LINE ID</span>
+          <span class="font-semibold text-slate-800 text-right" id="m-line">--</span>
+        </div>
+        <div class="flex justify-between gap-4 border-b border-slate-50 pb-2">
+          <span class="text-slate-400 shrink-0">取貨／配送方式</span>
+          <span class="font-bold text-vine-700 text-right" id="m-delivery-method"></span>
+        </div>
+        <div id="m-address-row" class="hidden flex flex-col border-b border-slate-50 pb-2">
+          <span class="text-slate-400 mb-1">收件地址</span>
+          <p class="text-slate-800 text-xs sm:text-sm font-semibold bg-honey-50 p-2.5 rounded-lg break-words" id="m-address"></p>
+        </div>
+        <div class="flex justify-between gap-4 border-b border-slate-50 pb-2">
+          <span class="text-slate-400 shrink-0">訂購數量</span>
+          <span class="font-bold text-tomato-600 text-right" id="m-qty"></span>
+        </div>
+        <div class="flex justify-between gap-4 border-b border-slate-50 pb-2">
+          <span class="text-slate-400 shrink-0">計價明細</span>
+          <span class="font-medium text-slate-700 text-right text-xs sm:text-sm" id="m-breakdown"></span>
+        </div>
+        <div class="flex justify-between gap-4 border-b border-slate-50 pb-2">
+          <span class="text-slate-400 shrink-0">取貨／配送說明</span>
+          <span class="font-semibold text-vine-700 text-right text-xs sm:text-sm" id="m-pickup-info">2026/12/30（三）中午<br>南大附中校內指定地點自取</span>
+        </div>
+        <div class="flex flex-col border-b border-slate-50 pb-2">
+          <span class="text-slate-400 mb-1">備註</span>
+          <p class="text-slate-600 text-xs italic bg-slate-50 p-2.5 rounded-lg break-words" id="m-remarks">無</p>
+        </div>
+        <div class="flex justify-between items-baseline pt-2">
+          <span id="m-total-label" class="text-slate-900 font-bold">總計應付金額（取貨付現）</span>
+          <span class="text-2xl font-black text-tomato-600" id="m-total"></span>
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button type="button" onclick="closeConfirmModal()"
+          class="flex-1 py-3 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 text-sm md:text-base font-semibold active:scale-95 transition-all">
+          返回修改
+        </button>
+        <button type="button" onclick="submitOrder()" id="modal-submit-btn"
+          class="flex-1 py-3 bg-tomato-600 text-white rounded-xl hover:bg-tomato-700 text-sm md:text-base font-bold active:scale-95 transition-all shadow-md flex items-center justify-center gap-2">
+          確認送出訂單
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Success Modal -->
+  <div id="successModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-md hidden">
+    <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border border-slate-100 text-center">
+      <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 animate-bounce">
+        🍅
+      </div>
+
+      <h3 class="text-xl md:text-2xl font-black text-slate-900 mb-2">
+        預購登記成功！
+      </h3>
+      <p class="text-sm text-slate-600 mb-5 leading-relaxed font-light" id="success-mode-msg">
+        感謝您的訂購！我們已記下您的預購資料，將盡快與您聯繫確認取貨／寄送資訊。
+      </p>
+
+      <!-- Order Receipt Summary -->
+      <div class="text-left text-xs sm:text-sm bg-honey-50 border border-honey-200 rounded-2xl p-4 mb-6 space-y-1.5 text-slate-700">
+        <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">訂單編號</span><span id="s-order-id" class="font-mono font-bold text-slate-900 text-right"></span></div>
+        <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">訂購人</span><span id="s-buyer" class="font-bold text-slate-900 text-right"></span></div>
+        <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">數量 / 金額</span><span id="s-qty-total" class="font-bold text-tomato-600 text-right"></span></div>
+        <div class="flex justify-between gap-3"><span class="text-slate-500 shrink-0">取貨 / 配送</span><span id="s-delivery-info" class="font-semibold text-vine-800 text-right">2026/12/30（三）中午・校內自取</span></div>
+      </div>
+
+      <button type="button" onclick="resetForm()"
+        class="block w-full py-3.5 bg-tomato-600 hover:bg-tomato-700 text-white text-sm font-bold rounded-2xl active:scale-95 transition-all shadow">
+        完成並關閉（可繼續下一筆）
+      </button>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-md hidden">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl text-center">
+      <h3 class="text-lg font-bold text-slate-900 mb-2" id="login-modal-title">🔐 團購管理後台登入</h3>
+      <p class="text-xs text-slate-400 mb-4" id="login-modal-desc">請輸入管理驗證資訊</p>
+
+      <div id="firebase-login-fields" class="hidden space-y-3 mb-4">
+        <input type="email" id="admin-email" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-tomato-500" placeholder="管理員信箱 (Email)">
+        <input type="password" id="admin-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-tomato-500" placeholder="管理員密碼">
+      </div>
+
+      <div id="offline-login-fields" class="mb-4">
+        <input type="password" id="admin-pin" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-center text-lg focus:outline-none focus:ring-2 focus:ring-tomato-500" placeholder="請輸入本機 PIN 碼 (預設 8888)">
+      </div>
+
+      <div class="flex gap-3">
+        <button type="button" onclick="closeAdminLogin()" class="flex-1 py-2.5 border border-slate-200 rounded-xl text-sm font-medium hover:bg-slate-50">取消</button>
+        <button type="button" onclick="performAdminLogin()" class="flex-1 py-2.5 bg-tomato-600 text-white rounded-xl text-sm font-bold hover:bg-tomato-700">登入</button>
+      </div>
+      <p id="admin-login-err" class="hidden text-tomato-600 text-xs mt-2.5 font-semibold"></p>
+    </div>
+  </div>
+
+  <!-- Admin Panel Drawer -->
+  <div id="adminPanel" class="fixed inset-y-0 right-0 z-40 w-full max-w-4xl bg-white shadow-2xl border-l border-slate-100 transform translate-x-full transition-transform duration-300 flex flex-col hidden">
+    <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+      <div>
+        <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2 flex-wrap">
+          📊 小番茄校內團購管理後台
+          <span id="admin-badge-type" class="text-xs px-2 py-0.5 rounded-full font-medium">--</span>
+        </h3>
+        <p class="text-xs text-slate-500 mt-0.5" id="admin-panel-sub-desc">即時檢視與匯出預購名單。</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="admin-logout-btn" type="button" onclick="logoutAdmin()" class="hidden px-2.5 py-1 text-slate-500 border border-slate-200 rounded-lg hover:bg-slate-50 text-xs font-semibold">
+          登出
+        </button>
+        <button type="button" onclick="closeAdminPanel()" class="text-slate-400 hover:text-slate-600 text-xl font-bold p-2">✕</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="p-6 grid grid-cols-3 gap-4 border-b border-slate-100 bg-slate-50/50">
+      <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm text-center">
+        <span class="text-xs text-slate-400 block mb-1">已預購總數</span>
+        <span id="stat-sold" class="text-2xl font-black text-tomato-600">0</span> 份
+        <div id="stat-sold-detail" class="text-[11px] text-slate-500 mt-1">校內 0 盒 ／ 宅配 0 箱</div>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm text-center">
+        <span class="text-xs text-slate-400 block mb-1">團購訂單筆數</span>
+        <span id="stat-order-count" class="text-2xl font-black text-vine-700">0</span> 筆
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-sm text-center">
+        <span class="text-xs text-slate-400 block mb-1">預估總金額（含郵資）</span>
+        <span class="text-xs text-slate-500">NT$ </span>
+        <span id="stat-money" class="text-xl font-black text-honey-600">0</span>
+      </div>
+    </div>
+
+    <!-- Order List -->
+    <div class="flex-grow overflow-y-auto p-6 space-y-4">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+        <h4 class="font-bold text-slate-800">📋 預購名單明細</h4>
+        <div class="flex gap-2">
+          <button type="button" onclick="exportToCSV()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1 shadow-sm">
+            📥 匯出 Excel (CSV)
+          </button>
+          <button id="clear-data-btn" type="button" onclick="clearAllOrders()" class="px-3 py-1.5 bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-bold rounded-lg transition-all">
+            🗑️ 清空測試資料
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-600 border-b border-slate-200 font-semibold text-xs">
+              <th class="p-3">姓名／班級單位</th>
+              <th class="p-3">配送與聯繫資訊</th>
+              <th class="p-3">數量／金額</th>
+              <th class="p-3">狀態</th>
+              <th class="p-3">下單時間／備註</th>
+              <th class="p-3 text-center">操作</th>
+            </tr>
+          </thead>
+          <tbody id="admin-table-body" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="6" class="p-8 text-center text-slate-400 italic">載入資料中...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-vine-950 text-vine-200 py-12 px-6 border-t border-vine-900">
+    <div class="max-w-4xl mx-auto text-center space-y-5">
+      <div class="inline-flex items-center gap-2 text-white font-bold text-lg">
+        <span>🍅</span> 阿嘟與罔市「紅麗旺」小番茄｜南大附中校內團購
+      </div>
+
+      <p class="text-sm max-w-xl mx-auto text-vine-300 font-light leading-relaxed">
+        南大附中大學長（蕃茄老闆）嚴選「紅麗旺」品種・蜂場隔壁蜜蜂自然授粉・草生栽培。<br>
+        果實飽滿、酸甜平衡且帶有獨特濃郁果香，風味與一般小番茄截然不同。<br>
+        校內自取 2026/12/30（下週三）中午領取，亦提供全台宅配郵寄（整箱 $400＋郵資 $150）。
+      </p>
+
+      <div class="text-xs text-vine-400/80 pt-6 border-t border-vine-900 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <button type="button" onclick="openAdminLogin()" class="hover:text-white transition-colors cursor-pointer text-left">
+          🔐 本表單資料僅供本次校內團購統計與取貨聯繫使用（點此進入管理後台）
+        </button>
+        <span>© 2026 阿嘟與罔市小番茄 校內團購頁</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Mobile Order CTA -->
+  <div class="fixed bottom-4 right-4 z-30 md:hidden">
+    <a href="#order-form-section" aria-label="前往填寫預購單"
+      class="bg-tomato-600 hover:bg-tomato-700 text-white w-14 h-14 rounded-full flex items-center justify-center shadow-lg active:scale-90 transition-all text-2xl relative">
+      🍅
+      <span class="absolute top-0 right-0 flex h-3.5 w-3.5">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-honey-400 border-2 border-white"></span>
+      </span>
+    </a>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ☁️ 雲端資料庫設定 (參考釋迦預購網站雙模式架構)
+    // - 預設 apiKey 為 "YOUR_API_KEY" 時，自動啟用「本機展示模式 (localStorage)」，立即可測試送單與匯出 CSV。
+    // - 正式對校內師生開放多人同步收單時，請填入貴團隊新建立的 Firebase 專案設定。
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // 團購定價與系統參數
+    const PRICE_SINGLE_BOX = 80;       // 校內自取：單盒 NT$80
+    const PRICE_PAIR_BOX = 150;        // 校內自取：2盒優惠 NT$150
+    const PRICE_DELIVERY_CRATE = 400;  // 宅配郵寄：整箱 1 箱 NT$400
+    const PRICE_DELIVERY_SHIPPING = 150; // 宅配郵寄：郵資 NT$150 / 箱（含運合計 NT$550）
+    const STORAGE_KEY = "tomato_preorder_orders_2026";
+    const OFFLINE_ADMIN_PIN = "8888";
+    const PICKUP_INFO_CAMPUS = "2026/12/30（下週三）中午｜南大附中校內指定地點自取";
+    const PICKUP_INFO_DELIVERY = "宅配郵寄（全台可寄送）｜整箱 $400＋郵資 $150（每箱含運 $550）";
+
+    let isOfflineDemo = true;
+    let ordersList = [];
+    let selectedDeliveryMethod = "campus"; // "campus" | "delivery"
+    let selectedQuantity = 1;
+    let db = null;
+    let auth = null;
+    let statsUnsubscribe = null;
+    let adminOrdersUnsubscribe = null;
+
+    // DOM references
+    const orderQtyInput = document.getElementById("order-qty");
+    const subtotalDisplay = document.getElementById("subtotal-display");
+    const priceBreakdownEl = document.getElementById("price-breakdown");
+    const discountRowEl = document.getElementById("discount-row");
+    const discountSavedEl = document.getElementById("discount-saved");
+    const shippingRowEl = document.getElementById("shipping-row");
+    const shippingFeeDisplayEl = document.getElementById("shipping-fee-display");
+    const totalLabelEl = document.getElementById("total-label");
+    const qtyWarningEl = document.getElementById("qty-warning");
+    const contactWarningEl = document.getElementById("contact-warning");
+    const addressContainerEl = document.getElementById("delivery-address-container");
+    const addressInputEl = document.getElementById("delivery-address");
+    const addressWarningEl = document.getElementById("address-warning");
+    const totalBookedDisplay = document.getElementById("total-booked-display");
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY") {
+        isOfflineDemo = false;
+        document.getElementById("mode-badge").classList.add("hidden");
+      } else {
+        isOfflineDemo = true;
+        document.getElementById("mode-badge").classList.remove("hidden");
+      }
+
+      initDatabase();
+      selectDeliveryMethod("campus");
+    });
+
+    // =========================================================================
+    // 雙方案自動計價核心
+    // - 校內自取 (campus)：每 2 盒 NT$150 + 餘數 1 盒 NT$80，郵資 $0
+    // - 宅配郵寄 (delivery)：每箱整箱 NT$400 + 郵資 NT$150 = 每箱含運 NT$550（多箱依箱數計算）
+    // =========================================================================
+    function calculateOrderTotal(method, qty) {
+      const n = Math.max(1, parseInt(qty, 10) || 1);
+      if (method === "delivery") {
+        const goodsTotal = n * PRICE_DELIVERY_CRATE;
+        const shippingFee = n * PRICE_DELIVERY_SHIPPING;
+        const total = goodsTotal + shippingFee;
+        return {
+          method: "delivery",
+          unitLabel: "箱",
+          qty: n,
+          pairs: 0,
+          singles: 0,
+          goodsTotal,
+          shippingFee,
+          total,
+          saved: 0
+        };
+      }
+
+      const pairs = Math.floor(n / 2);
+      const singles = n % 2;
+      const goodsTotal = pairs * PRICE_PAIR_BOX + singles * PRICE_SINGLE_BOX;
+      const original = n * PRICE_SINGLE_BOX;
+      const saved = original - goodsTotal;
+      return {
+        method: "campus",
+        unitLabel: "盒",
+        qty: n,
+        pairs,
+        singles,
+        goodsTotal,
+        shippingFee: 0,
+        total: goodsTotal,
+        saved
+      };
+    }
+
+    function selectDeliveryMethod(method) {
+      selectedDeliveryMethod = method === "delivery" ? "delivery" : "campus";
+      const isDelivery = selectedDeliveryMethod === "delivery";
+
+      const campusRadio = document.getElementById("delivery-campus");
+      const deliveryRadio = document.getElementById("delivery-shipping");
+      if (campusRadio) campusRadio.checked = !isDelivery;
+      if (deliveryRadio) deliveryRadio.checked = isDelivery;
+
+      const campusCard = document.getElementById("method-card-campus");
+      const deliveryCard = document.getElementById("method-card-delivery");
+      if (campusCard && deliveryCard) {
+        campusCard.className = !isDelivery
+          ? "relative flex items-start gap-3 p-4 rounded-2xl border-2 border-tomato-500 bg-white shadow-sm cursor-pointer transition-all"
+          : "relative flex items-start gap-3 p-4 rounded-2xl border border-slate-200 bg-white hover:border-tomato-300 cursor-pointer transition-all";
+        deliveryCard.className = isDelivery
+          ? "relative flex items-start gap-3 p-4 rounded-2xl border-2 border-tomato-500 bg-white shadow-sm cursor-pointer transition-all"
+          : "relative flex items-start gap-3 p-4 rounded-2xl border border-slate-200 bg-white hover:border-tomato-300 cursor-pointer transition-all";
+      }
+
+      // Dynamic shipping address visibility & required state
+      if (isDelivery) {
+        addressContainerEl.classList.remove("hidden");
+        addressInputEl.required = true;
+      } else {
+        addressContainerEl.classList.add("hidden");
+        addressInputEl.required = false;
+        addressWarningEl.classList.add("hidden");
+      }
+
+      // Update quantity UI texts for campus (盒) vs delivery (箱)
+      const qtyLabel = document.getElementById("qty-section-label");
+      const plan1Title = document.getElementById("plan-1-title");
+      const plan1Price = document.getElementById("plan-1-price");
+      const plan2Badge = document.getElementById("plan-2-badge");
+      const plan2Title = document.getElementById("plan-2-title");
+      const plan2Price = document.getElementById("plan-2-price");
+      const planCustomTitle = document.getElementById("plan-custom-title");
+      const planCustomDesc = document.getElementById("plan-custom-desc");
+      const qtyUnitHint = document.getElementById("qty-unit-hint");
+
+      const pickupIcon = document.getElementById("pickup-info-icon");
+      const pickupTitle = document.getElementById("pickup-info-title");
+      const pickupLine1 = document.getElementById("pickup-info-line1");
+      const pickupLine2 = document.getElementById("pickup-info-line2");
+
+      if (isDelivery) {
+        qtyLabel.innerHTML = '訂購箱數（宅配郵寄：整箱 $400 ＋ 郵資 $150 ＝ 每箱含運 $550） <span class="text-tomato-600">*</span>';
+        plan1Title.textContent = "1 箱（含運）";
+        plan1Price.textContent = "NT$ 550";
+        plan2Badge.textContent = "多箱累計";
+        plan2Title.textContent = "2 箱（含運）";
+        plan2Price.textContent = "NT$ 1,100";
+        planCustomTitle.textContent = "自訂箱數";
+        planCustomDesc.textContent = "依箱數計算";
+        qtyUnitHint.textContent = "箱（整箱 $400＋郵資 $150＝含運 $550／箱）";
+
+        pickupIcon.textContent = "📦";
+        pickupTitle.textContent = "宅配郵寄配送說明（全台可寄送）";
+        pickupLine1.innerHTML = '計價方式：<strong class="text-tomato-700">整箱 1 箱 NT$400，郵資 NT$150（每箱含運合計 NT$550）</strong>';
+        pickupLine2.innerHTML = '寄送方式：<strong class="text-slate-900">依填寫之收件地址宅配郵寄，送出後由團購主聯繫確認付款與寄送時間</strong>';
+      } else {
+        qtyLabel.innerHTML = '訂購數量（校內自取：1 盒 $80 ｜ 2 盒優惠 $150） <span class="text-tomato-600">*</span>';
+        plan1Title.textContent = "1 盒";
+        plan1Price.textContent = "NT$ 80";
+        plan2Badge.textContent = "省 $10";
+        plan2Title.textContent = "2 盒優惠";
+        plan2Price.textContent = "NT$ 150";
+        planCustomTitle.textContent = "自訂盒數";
+        planCustomDesc.textContent = "多盒自動優惠";
+        qtyUnitHint.textContent = "盒（可直接輸入自訂盒數）";
+
+        pickupIcon.textContent = "🏫";
+        pickupTitle.textContent = "校內自取時間與地點";
+        pickupLine1.innerHTML = '預計取貨：<strong class="text-tomato-700">2026/12/30（下週三）中午</strong>';
+        pickupLine2.innerHTML = '取貨方式：<strong class="text-slate-900">南大附中校內指定地點自取（取貨付現）</strong>';
+      }
+
+      syncPlanButtonWithQty(selectedQuantity);
+      updatePricingUI();
+    }
+
+    function selectPresetQty(qty) {
+      selectedQuantity = qty;
+      orderQtyInput.value = qty;
+      qtyWarningEl.classList.add("hidden");
+      setActivePlanButton(qty === 1 ? "plan-btn-1" : "plan-btn-2");
+      updatePricingUI();
+    }
+
+    function focusCustomQty() {
+      setActivePlanButton("plan-btn-custom");
+      orderQtyInput.focus();
+      orderQtyInput.select();
+    }
+
+    function setActivePlanButton(activeId) {
+      const ids = ["plan-btn-1", "plan-btn-2", "plan-btn-custom"];
+      ids.forEach((id) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        if (id === activeId) {
+          btn.className = "plan-btn relative p-3 rounded-xl border-2 border-tomato-500 bg-white text-center transition-all shadow-sm";
+        } else {
+          btn.className = "plan-btn relative p-3 rounded-xl border border-slate-200 bg-white hover:border-tomato-300 text-center transition-all";
+        }
+      });
+    }
+
+    function changeQuantity(delta) {
+      const unitLabel = selectedDeliveryMethod === "delivery" ? "箱" : "盒";
+      let next = selectedQuantity + delta;
+      if (next < 1) next = 1;
+      if (next > 99) {
+        next = 99;
+        qtyWarningEl.textContent = `⚠️ 單筆線上預購上限為 99 ${unitLabel}，若需大量訂購請分筆或聯繫團購主。`;
+        qtyWarningEl.classList.remove("hidden");
+      } else {
+        qtyWarningEl.classList.add("hidden");
+      }
+      selectedQuantity = next;
+      orderQtyInput.value = next;
+      syncPlanButtonWithQty(next);
+      updatePricingUI();
+    }
+
+    function handleDirectQtyInput() {
+      const unitLabel = selectedDeliveryMethod === "delivery" ? "箱" : "盒";
+      const raw = orderQtyInput.value.trim();
+      if (raw === "") return;
+      let val = parseInt(raw, 10);
+      if (isNaN(val) || val < 1) {
+        val = 1;
+        orderQtyInput.value = 1;
+      } else if (val > 99) {
+        val = 99;
+        orderQtyInput.value = 99;
+        qtyWarningEl.textContent = `⚠️ 單筆線上預購上限為 99 ${unitLabel}。`;
+        qtyWarningEl.classList.remove("hidden");
+      } else {
+        qtyWarningEl.classList.add("hidden");
+      }
+      selectedQuantity = val;
+      syncPlanButtonWithQty(val);
+      updatePricingUI();
+    }
+
+    function syncPlanButtonWithQty(qty) {
+      if (qty === 1) setActivePlanButton("plan-btn-1");
+      else if (qty === 2) setActivePlanButton("plan-btn-2");
+      else setActivePlanButton("plan-btn-custom");
+    }
+
+    function buildBreakdownText(calc) {
+      if (calc.method === "delivery") {
+        return `整箱 ${calc.qty} 箱 × $${PRICE_DELIVERY_CRATE} ($${calc.goodsTotal.toLocaleString()}) ＋ 郵資 ${calc.qty} 箱 × $${PRICE_DELIVERY_SHIPPING} ($${calc.shippingFee.toLocaleString()})`;
+      }
+      const parts = [];
+      if (calc.pairs > 0) parts.push(`2 盒優惠 × ${calc.pairs} 組 ($${(calc.pairs * PRICE_PAIR_BOX).toLocaleString()})`);
+      if (calc.singles > 0) parts.push(`單盒 × ${calc.singles} ($${PRICE_SINGLE_BOX})`);
+      return parts.join(" + ");
+    }
+
+    function updatePricingUI() {
+      const calc = calculateOrderTotal(selectedDeliveryMethod, selectedQuantity);
+      subtotalDisplay.textContent = calc.total.toLocaleString();
+      priceBreakdownEl.textContent = buildBreakdownText(calc);
+
+      if (calc.method === "delivery") {
+        discountRowEl.classList.add("hidden");
+        shippingRowEl.classList.remove("hidden");
+        shippingFeeDisplayEl.textContent = calc.shippingFee.toLocaleString();
+        totalLabelEl.textContent = "應付總金額（含宅配郵資）";
+      } else {
+        shippingRowEl.classList.add("hidden");
+        if (calc.saved > 0) {
+          discountRowEl.classList.remove("hidden");
+          discountSavedEl.textContent = calc.saved.toLocaleString();
+        } else {
+          discountRowEl.classList.add("hidden");
+        }
+        totalLabelEl.textContent = "應付總金額（校內取貨付現）";
+      }
+    }
+
+    // =========================================================================
+    // Database Initialization (Offline localStorage / Cloud Firebase)
+    // =========================================================================
+    function initDatabase() {
+      if (isOfflineDemo) {
+        loadOrdersFromLocalStorage();
+      } else {
+        try {
+          firebase.initializeApp(firebaseConfig);
+          db = firebase.firestore();
+          auth = firebase.auth();
+          listenToCloudStats();
+        } catch (err) {
+          console.error("Firebase 初始化失敗，切換至本機展示模式：", err);
+          isOfflineDemo = true;
+          document.getElementById("mode-badge").classList.remove("hidden");
+          loadOrdersFromLocalStorage();
+        }
+      }
+    }
+
+    function loadOrdersFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        ordersList = raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        ordersList = [];
+      }
+      recomputeLocalTotalBooked();
+    }
+
+    function recomputeLocalTotalBooked() {
+      if (!isOfflineDemo) return;
+      const totalItems = ordersList
+        .filter((o) => o.status !== "已取消")
+        .reduce((sum, o) => sum + (parseInt(o.quantity, 10) || 0), 0);
+      totalBookedDisplay.textContent = totalItems.toLocaleString();
+    }
+
+    function listenToCloudStats() {
+      statsUnsubscribe = db.collection("metadata").doc("tomato_stats").onSnapshot((doc) => {
+        const booked = doc.exists ? (doc.data().booked || 0) : 0;
+        totalBookedDisplay.textContent = booked.toLocaleString();
+      }, (err) => {
+        console.warn("無法取得雲端團購統計：", err);
+      });
+    }
+
+    function startAdminOrdersListener() {
+      if (adminOrdersUnsubscribe) adminOrdersUnsubscribe();
+      adminOrdersUnsubscribe = db.collection("tomato_orders").onSnapshot((snapshot) => {
+        ordersList = [];
+        snapshot.forEach((doc) => ordersList.push({ id: doc.id, ...doc.data() }));
+        renderAdminTable();
+      }, (err) => {
+        console.error("管理員載入訂單失敗：", err);
+        alert("載入雲端訂單失敗，請確認管理員權限。");
+      });
+    }
+
+    function stopAdminOrdersListener() {
+      if (adminOrdersUnsubscribe) {
+        adminOrdersUnsubscribe();
+        adminOrdersUnsubscribe = null;
+      }
+    }
+
+    // =========================================================================
+    // Form Validation & Submission Flow
+    // =========================================================================
+    function handleFormSubmit() {
+      const name = document.getElementById("buyer-name").value.trim();
+      const unit = document.getElementById("buyer-unit").value.trim();
+      const phone = document.getElementById("buyer-phone").value.trim();
+      const line = document.getElementById("buyer-line").value.trim();
+      const isDelivery = selectedDeliveryMethod === "delivery";
+      const address = isDelivery ? addressInputEl.value.trim() : "";
+
+      if (!name) {
+        alert("請填寫訂購人姓名！");
+        document.getElementById("buyer-name").focus();
+        return;
+      }
+      if (!unit) {
+        alert("請填寫班級／單位（校外可填親友／校友）！");
+        document.getElementById("buyer-unit").focus();
+        return;
+      }
+
+      if (!phone && !line) {
+        contactWarningEl.textContent = isDelivery
+          ? "⚠️ 聯絡手機或 LINE ID 請至少填寫一項，方便聯繫宅配寄送與對帳！"
+          : "⚠️ 聯絡手機或 LINE ID 請至少填寫一項，方便到貨通知您校內自取！";
+        contactWarningEl.classList.remove("hidden");
+        document.getElementById("buyer-phone").focus();
+        return;
+      }
+      if (phone && !/^[0-9\-\s+]{8,15}$/.test(phone)) {
+        contactWarningEl.textContent = "⚠️ 手機／電話格式似乎不完整，請確認（例如：0912345678）。";
+        contactWarningEl.classList.remove("hidden");
+        document.getElementById("buyer-phone").focus();
+        return;
+      }
+      contactWarningEl.classList.add("hidden");
+
+      if (isDelivery && !address) {
+        addressWarningEl.textContent = "⚠️ 選擇「宅配郵寄」時，收件地址為必填欄位！";
+        addressWarningEl.classList.remove("hidden");
+        addressInputEl.focus();
+        return;
+      }
+      addressWarningEl.classList.add("hidden");
+
+      const qtyVal = parseInt(orderQtyInput.value, 10);
+      const unitLabel = isDelivery ? "箱" : "盒";
+      if (isNaN(qtyVal) || qtyVal < 1) {
+        qtyWarningEl.textContent = `⚠️ 訂購數量至少為 1 ${unitLabel}。`;
+        qtyWarningEl.classList.remove("hidden");
+        orderQtyInput.focus();
+        return;
+      }
+      selectedQuantity = qtyVal;
+
+      const calc = calculateOrderTotal(selectedDeliveryMethod, selectedQuantity);
+      const breakdownText = buildBreakdownText(calc) + (calc.saved > 0 ? `（現省 $${calc.saved}）` : "");
+      const remarks = document.getElementById("buyer-remarks").value.trim() || "無";
+
+      document.getElementById("m-name").textContent = name;
+      document.getElementById("m-unit").textContent = unit;
+      document.getElementById("m-phone").textContent = phone || "未填寫";
+      document.getElementById("m-line").textContent = line || "未填寫";
+      document.getElementById("m-delivery-method").textContent = isDelivery ? "📦 宅配郵寄（全台可寄送）" : "🏫 校內自取（南大附中）";
+
+      const mAddressRow = document.getElementById("m-address-row");
+      if (isDelivery) {
+        mAddressRow.classList.remove("hidden");
+        document.getElementById("m-address").textContent = address;
+        document.getElementById("m-pickup-info").innerHTML = "宅配郵寄（整箱出貨）<br>下單後聯繫確認付款與寄送";
+        document.getElementById("m-total-label").textContent = "總計應付金額（含宅配郵資）";
+      } else {
+        mAddressRow.classList.add("hidden");
+        document.getElementById("m-address").textContent = "";
+        document.getElementById("m-pickup-info").innerHTML = "2026/12/30（三）中午<br>南大附中校內指定地點自取";
+        document.getElementById("m-total-label").textContent = "總計應付金額（取貨付現）";
+      }
+
+      document.getElementById("m-qty").textContent = `${calc.qty} ${calc.unitLabel}`;
+      document.getElementById("m-breakdown").textContent = breakdownText;
+      document.getElementById("m-remarks").textContent = remarks;
+      document.getElementById("m-total").textContent = `NT$ ${calc.total.toLocaleString()} 元`;
+
+      openConfirmModal();
+    }
+
+    function openConfirmModal() {
+      document.getElementById("confirmModal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    function submitOrder() {
+      const now = new Date();
+      const timeStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+
+      const name = document.getElementById("m-name").textContent;
+      const unit = document.getElementById("m-unit").textContent;
+      const phone = document.getElementById("m-phone").textContent;
+      const line = document.getElementById("m-line").textContent;
+      const remarks = document.getElementById("m-remarks").textContent;
+      const isDelivery = selectedDeliveryMethod === "delivery";
+      const address = isDelivery ? document.getElementById("m-address").textContent : "";
+      const calc = calculateOrderTotal(selectedDeliveryMethod, selectedQuantity);
+
+      const orderId = "TM" + now.getFullYear().toString().slice(-2) +
+        String(now.getMonth() + 1).padStart(2, "0") +
+        String(now.getDate()).padStart(2, "0") + "-" +
+        String(now.getTime()).slice(-4);
+
+      const orderObj = {
+        id: orderId,
+        name,
+        unit,
+        phone,
+        line,
+        deliveryMethod: calc.method,
+        deliveryLabel: isDelivery ? "宅配郵寄" : "校內自取",
+        address: isDelivery ? address : "",
+        unitLabel: calc.unitLabel,
+        quantity: calc.qty,
+        goodsTotal: calc.goodsTotal,
+        shippingFee: calc.shippingFee,
+        total: calc.total,
+        saved: calc.saved,
+        pickup: isDelivery ? PICKUP_INFO_DELIVERY : PICKUP_INFO_CAMPUS,
+        remarks,
+        time: timeStr,
+        status: "待處理"
+      };
+
+      const modalSubmitBtn = document.getElementById("modal-submit-btn");
+      modalSubmitBtn.disabled = true;
+      modalSubmitBtn.textContent = "⏳ 送出中...";
+
+      if (isOfflineDemo) {
+        ordersList.push(orderObj);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(ordersList));
+        } catch (e) {}
+
+        setTimeout(() => {
+          finalizeOrderSubmission(orderObj);
+        }, 350);
+      } else {
+        const statsRef = db.collection("metadata").doc("tomato_stats");
+        db.runTransaction((transaction) => {
+          return transaction.get(statsRef).then((doc) => {
+            const currentBooked = doc.exists ? (doc.data().booked || 0) : 0;
+            const newOrderRef = db.collection("tomato_orders").doc(orderId);
+            transaction.set(newOrderRef, orderObj);
+            transaction.set(statsRef, { booked: currentBooked + calc.qty }, { merge: true });
+          });
+        }).then(() => {
+          finalizeOrderSubmission(orderObj);
+        }).catch((err) => {
+          console.error("雲端寫入失敗，改以本機暫存：", err);
+          ordersList.push(orderObj);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ordersList)); } catch (e) {}
+          finalizeOrderSubmission(orderObj);
+        });
+      }
+    }
+
+    function finalizeOrderSubmission(orderObj) {
+      const modalSubmitBtn = document.getElementById("modal-submit-btn");
+      modalSubmitBtn.disabled = false;
+      modalSubmitBtn.textContent = "確認送出訂單";
+
+      closeConfirmModal();
+      recomputeLocalTotalBooked();
+
+      const isDelivery = orderObj.deliveryMethod === "delivery";
+      const unitLabel = orderObj.unitLabel || (isDelivery ? "箱" : "盒");
+
+      document.getElementById("s-order-id").textContent = orderObj.id;
+      document.getElementById("s-buyer").textContent = `${orderObj.name}（${orderObj.unit}）`;
+      document.getElementById("s-qty-total").textContent = `${orderObj.quantity} ${unitLabel} ／ NT$ ${orderObj.total.toLocaleString()} 元`;
+
+      const deliveryInfoEl = document.getElementById("s-delivery-info");
+      if (isDelivery) {
+        deliveryInfoEl.textContent = `宅配郵寄（${orderObj.address}）`;
+      } else {
+        deliveryInfoEl.textContent = "2026/12/30（三）中午・校內自取";
+      }
+
+      const modeMsg = document.getElementById("success-mode-msg");
+      if (isOfflineDemo) {
+        modeMsg.innerHTML = isDelivery
+          ? '您的宅配預購資料已成功記錄於本機（展示／測試模式），後續將聯繫確認匯款與寄送事宜！'
+          : '您的校內預購資料已成功記錄於本機（展示／測試模式）。預計於 <strong>2026/12/30（下週三）中午</strong> 南大附中校內自取！';
+      } else {
+        modeMsg.innerHTML = isDelivery
+          ? '感謝您的訂購！您的宅配預購資料已寫入雲端系統，我們將盡快聯繫您確認匯款與宅配寄送時間。'
+          : '感謝您的訂購！您的預購資料已安全寫入雲端系統，預計於 <strong>2026/12/30（下週三）中午</strong> 到貨後通知您校內自取。';
+      }
+
+      document.getElementById("successModal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    function resetForm() {
+      document.getElementById("orderForm").reset();
+      selectDeliveryMethod("campus");
+      selectPresetQty(1);
+      qtyWarningEl.classList.add("hidden");
+      contactWarningEl.classList.add("hidden");
+      addressWarningEl.classList.add("hidden");
+      document.getElementById("successModal").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    // =========================================================================
+    // Photo Lightbox
+    // =========================================================================
+    function openPhotoModal(src, caption) {
+      document.getElementById("photo-modal-img").src = src;
+      document.getElementById("photo-modal-img").alt = caption;
+      document.getElementById("photo-modal-caption").textContent = caption;
+      document.getElementById("photoModal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    function closePhotoModal() {
+      document.getElementById("photoModal").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    // =========================================================================
+    // Admin Panel & CSV Export
+    // =========================================================================
+    function openAdminLogin() {
+      document.getElementById("admin-login-err").classList.add("hidden");
+      const title = document.getElementById("login-modal-title");
+      const desc = document.getElementById("login-modal-desc");
+      const fbFields = document.getElementById("firebase-login-fields");
+      const offFields = document.getElementById("offline-login-fields");
+
+      if (isOfflineDemo) {
+        title.textContent = "🔐 管理後台登入 (本機模式)";
+        desc.textContent = "請輸入預設 PIN 碼 8888 檢視並匯出預購名單";
+        fbFields.classList.add("hidden");
+        offFields.classList.remove("hidden");
+        document.getElementById("adminLoginModal").classList.remove("hidden");
+        document.getElementById("admin-pin").focus();
+      } else {
+        title.textContent = "🔐 管理後台登入 (雲端 Firebase)";
+        desc.textContent = "請輸入您在 Firebase 設定的管理員信箱與密碼";
+        fbFields.classList.remove("hidden");
+        offFields.classList.add("hidden");
+        document.getElementById("adminLoginModal").classList.remove("hidden");
+        document.getElementById("admin-email").focus();
+      }
+    }
+
+    function closeAdminLogin() {
+      document.getElementById("adminLoginModal").classList.add("hidden");
+      document.getElementById("admin-pin").value = "";
+      document.getElementById("admin-email").value = "";
+      document.getElementById("admin-password").value = "";
+    }
+
+    function performAdminLogin() {
+      const err = document.getElementById("admin-login-err");
+      err.classList.add("hidden");
+
+      if (isOfflineDemo) {
+        const pin = document.getElementById("admin-pin").value.trim();
+        if (pin === OFFLINE_ADMIN_PIN) {
+          closeAdminLogin();
+          openAdminPanel();
+        } else {
+          err.textContent = "PIN 碼錯誤，本機預設密碼為 8888！";
+          err.classList.remove("hidden");
+        }
+      } else {
+        const email = document.getElementById("admin-email").value.trim();
+        const pass = document.getElementById("admin-password").value;
+        if (!email || !pass) {
+          err.textContent = "請輸入管理員信箱與密碼！";
+          err.classList.remove("hidden");
+          return;
+        }
+        auth.signInWithEmailAndPassword(email, pass)
+          .then(() => {
+            closeAdminLogin();
+            openAdminPanel();
+          })
+          .catch(() => {
+            err.textContent = "登入失敗：帳號或密碼錯誤。";
+            err.classList.remove("hidden");
+          });
+      }
+    }
+
+    function openAdminPanel() {
+      const badge = document.getElementById("admin-badge-type");
+      const subDesc = document.getElementById("admin-panel-sub-desc");
+      const logoutBtn = document.getElementById("admin-logout-btn");
+      const clearBtn = document.getElementById("clear-data-btn");
+
+      if (isOfflineDemo) {
+        badge.textContent = "本機模式";
+        badge.className = "text-xs px-2 py-0.5 rounded-full font-medium bg-amber-100 text-amber-800";
+        subDesc.textContent = "資料儲存在此瀏覽器 localStorage 中，可即時匯出 CSV 名單。";
+        logoutBtn.classList.add("hidden");
+        clearBtn.classList.remove("hidden");
+        renderAdminTable();
+      } else {
+        badge.textContent = "雲端 Firebase";
+        badge.className = "text-xs px-2 py-0.5 rounded-full font-medium bg-emerald-100 text-emerald-800";
+        subDesc.textContent = `管理員：${auth.currentUser ? auth.currentUser.email : ""} 已連線雲端訂單。`;
+        logoutBtn.classList.remove("hidden");
+        clearBtn.classList.add("hidden");
+        startAdminOrdersListener();
+      }
+
+      const panel = document.getElementById("adminPanel");
+      panel.classList.remove("hidden");
+      setTimeout(() => panel.classList.remove("translate-x-full"), 30);
+    }
+
+    function closeAdminPanel() {
+      const panel = document.getElementById("adminPanel");
+      panel.classList.add("translate-x-full");
+      setTimeout(() => panel.classList.add("hidden"), 300);
+      stopAdminOrdersListener();
+    }
+
+    function logoutAdmin() {
+      if (auth) {
+        auth.signOut().then(() => closeAdminPanel());
+      }
+    }
+
+    function renderAdminTable() {
+      let totalSold = 0;
+      let campusBoxes = 0;
+      let deliveryCrates = 0;
+      let totalRevenue = 0;
+      ordersList.forEach((o) => {
+        if (o.status !== "已取消") {
+          const q = parseInt(o.quantity || 0, 10);
+          totalSold += q;
+          if (o.deliveryMethod === "delivery") {
+            deliveryCrates += q;
+          } else {
+            campusBoxes += q;
+          }
+          totalRevenue += parseFloat(o.total || 0);
+        }
+      });
+
+      document.getElementById("stat-sold").textContent = totalSold;
+      document.getElementById("stat-sold-detail").textContent = `校內 ${campusBoxes} 盒 ／ 宅配 ${deliveryCrates} 箱`;
+      document.getElementById("stat-order-count").textContent = ordersList.length;
+      document.getElementById("stat-money").textContent = totalRevenue.toLocaleString();
+
+      const tbody = document.getElementById("admin-table-body");
+      tbody.innerHTML = "";
+
+      if (ordersList.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400 italic">尚無任何預購訂單資料</td></tr>';
+        return;
+      }
+
+      const sorted = [...ordersList].sort((a, b) => new Date(b.time || 0) - new Date(a.time || 0));
+      sorted.forEach((ord) => {
+        const currentStatus = ord.status || "待處理";
+        const isDelivery = ord.deliveryMethod === "delivery";
+        const unitLabel = ord.unitLabel || (isDelivery ? "箱" : "盒");
+        const deliveryBadge = isDelivery
+          ? '<span class="inline-block px-1.5 py-0.5 rounded bg-honey-100 text-honey-800 font-bold text-[10px]">📦 宅配郵寄</span>'
+          : '<span class="inline-block px-1.5 py-0.5 rounded bg-vine-100 text-vine-800 font-bold text-[10px]">🏫 校內自取</span>';
+        const addressHtml = isDelivery && ord.address
+          ? `<div class="text-slate-600 text-[11px] mt-1 break-words">📍 ${escapeHtml(ord.address)}</div>`
+          : "";
+        const shippingNote = isDelivery && ord.shippingFee
+          ? `<div class="text-[11px] text-slate-400">含郵資 $${Number(ord.shippingFee).toLocaleString()}</div>`
+          : "";
+
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50 border-b border-slate-100 text-xs";
+        tr.innerHTML = `
+          <td class="p-3">
+            <div class="font-bold text-slate-800">${escapeHtml(ord.name)}</div>
+            <div class="text-vine-700 font-medium">${escapeHtml(ord.unit)}</div>
+          </td>
+          <td class="p-3 max-w-[200px]">
+            <div class="mb-1">${deliveryBadge}</div>
+            <div class="text-slate-700">📱 ${escapeHtml(ord.phone)}</div>
+            <div class="text-slate-400">LINE: ${escapeHtml(ord.line)}</div>
+            ${addressHtml}
+          </td>
+          <td class="p-3">
+            <div class="font-bold text-tomato-600">${ord.quantity} ${unitLabel}</div>
+            <div class="font-semibold text-slate-700">NT$ ${Number(ord.total || 0).toLocaleString()}</div>
+            ${shippingNote}
+          </td>
+          <td class="p-3">
+            <select onchange="updateOrderStatus('${escapeHtml(ord.id)}', this.value)"
+              class="px-2 py-1 text-xs rounded border border-slate-200 bg-white font-medium focus:outline-none cursor-pointer">
+              <option value="待處理" ${currentStatus === "待處理" ? "selected" : ""}>待處理</option>
+              <option value="已通知" ${currentStatus === "已通知" ? "selected" : ""}>已通知</option>
+              <option value="已取貨付款" ${currentStatus === "已取貨付款" ? "selected" : ""}>已取貨付款</option>
+              <option value="已付款寄出" ${currentStatus === "已付款寄出" ? "selected" : ""}>已付款寄出</option>
+              <option value="已取消" ${currentStatus === "已取消" ? "selected" : ""}>已取消</option>
+            </select>
+          </td>
+          <td class="p-3 max-w-[180px]">
+            <div class="text-slate-400">${escapeHtml(ord.time)}</div>
+            <div class="text-slate-600 break-words mt-0.5">備註：${escapeHtml(ord.remarks)}</div>
+          </td>
+          <td class="p-3 text-center">
+            <button type="button" onclick="deleteOrder('${escapeHtml(ord.id)}')"
+              class="px-2 py-1 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded text-[11px] font-bold border border-rose-100 transition-colors">
+              刪除
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateOrderStatus(id, newStatus) {
+      if (isOfflineDemo) {
+        ordersList = ordersList.map((o) => (o.id === id ? { ...o, status: newStatus } : o));
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ordersList)); } catch (e) {}
+        recomputeLocalTotalBooked();
+        renderAdminTable();
+      } else {
+        db.collection("tomato_orders").doc(id).update({ status: newStatus })
+          .catch((err) => alert("更新狀態失敗：" + err.message));
+      }
+    }
+
+    function deleteOrder(id) {
+      if (!confirm("確定要刪除這筆預購訂單嗎？此操作無法還原！")) return;
+      if (isOfflineDemo) {
+        ordersList = ordersList.filter((o) => o.id !== id);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ordersList)); } catch (e) {}
+        recomputeLocalTotalBooked();
+        renderAdminTable();
+      } else {
+        db.collection("tomato_orders").doc(id).get().then((doc) => {
+          if (!doc.exists) return;
+          const qty = doc.data().quantity || 0;
+          const statsRef = db.collection("metadata").doc("tomato_stats");
+          return db.runTransaction((tx) => {
+            return tx.get(statsRef).then((sDoc) => {
+              const booked = sDoc.exists ? (sDoc.data().booked || 0) : 0;
+              tx.delete(db.collection("tomato_orders").doc(id));
+              tx.set(statsRef, { booked: Math.max(0, booked - qty) }, { merge: true });
+            });
+          });
+        }).catch(() => alert("無權限刪除雲端訂單。"));
+      }
+    }
+
+    function clearAllOrders() {
+      if (!confirm("⚠️ 確定要清空所有本機測試訂單資料嗎？")) return;
+      ordersList = [];
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      recomputeLocalTotalBooked();
+      renderAdminTable();
+    }
+
+    function exportToCSV() {
+      if (ordersList.length === 0) {
+        alert("尚無訂單可供匯出！");
+        return;
+      }
+
+      let csv = "\uFEFF";
+      csv += "訂單編號,下單時間,狀態,訂購人姓名,班級/單位,聯絡手機,LINE ID,配送方式,收件地址,訂購數量,單位,商品金額,郵資,應付總金額,取貨/配送說明,備註\n";
+
+      ordersList.forEach((ord) => {
+        const isDelivery = ord.deliveryMethod === "delivery";
+        const deliveryLabel = ord.deliveryLabel || (isDelivery ? "宅配郵寄" : "校內自取");
+        const unitLabel = ord.unitLabel || (isDelivery ? "箱" : "盒");
+        const goodsTotal = ord.goodsTotal !== undefined ? ord.goodsTotal : (ord.total || 0);
+        const shippingFee = ord.shippingFee !== undefined ? ord.shippingFee : 0;
+
+        const row = [
+          csvCell(ord.id),
+          csvCell(ord.time),
+          csvCell(ord.status || "待處理"),
+          csvCell(ord.name),
+          csvCell(ord.unit),
+          csvCell(ord.phone),
+          csvCell(ord.line),
+          csvCell(deliveryLabel),
+          csvCell(ord.address || ""),
+          ord.quantity || 0,
+          csvCell(unitLabel),
+          goodsTotal,
+          shippingFee,
+          ord.total || 0,
+          csvCell(ord.pickup),
+          csvCell(ord.remarks)
+        ];
+        csv += row.join(",") + "\n";
+      });
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+      link.href = url;
+      link.download = `阿嘟與罔市小番茄預購名單_${dateStr}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function csvCell(val) {
+      const s = String(val || "").replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
