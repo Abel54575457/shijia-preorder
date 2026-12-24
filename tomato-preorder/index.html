@@ -108,7 +108,7 @@
         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-honey-200 opacity-75"></span>
         <span class="relative inline-flex rounded-full h-2 w-2 bg-honey-300"></span>
       </span>
-      <span>🍅 <strong>阿嘟與罔市「紅麗旺」小番茄預購</strong>｜校內自取 1盒 $80・2盒 $150・整箱(含紙箱11斤) $400免運｜全台宅配 整箱 $400＋郵資 $150（含運 $550）</span>
+      <span>🍅 <strong>阿嘟與罔市「紅麗旺」小番茄預購</strong>｜下週三載 100 盒至餐飲技術學程販售（先預訂確定有貨！）｜校內自取 1盒 $80・2盒 $150・整箱(11斤) $400免運｜宅配含運 $550</span>
     </div>
   </div>
 
@@ -155,7 +155,7 @@
         <div class="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto text-sm text-vine-100">
           <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-3">
             <div class="text-honey-300 font-bold text-base">校內自取 1盒 $80 ／ 2盒 $150</div>
-            <div class="text-xs text-vine-200 mt-0.5">12/30（三）中午南大附中校內領取</div>
+            <div class="text-xs text-vine-200 mt-0.5">12/30（三）載 100 盒至餐飲技術學程</div>
           </div>
           <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-3">
             <div class="text-honey-300 font-bold text-base">校內整箱（11斤）$400 免運</div>
@@ -369,9 +369,9 @@
             <div class="flex gap-3.5">
               <span class="shrink-0 text-xl">🏫</span>
               <div>
-                <h4 class="font-bold text-slate-900">校內自取方案（2026/12/30 週三中午・南大附中自取，免運費）</h4>
+                <h4 class="font-bold text-slate-900">校內自取方案（2026/12/30 下週三・餐飲技術學程自取，免運費）</h4>
                 <p class="font-light text-slate-600">
-                  預計於 <strong class="text-tomato-700 font-bold">2026/12/30（下週三）中午</strong> 到貨並於南大附中校內指定地點自取（取貨現場付現）。可選購<strong>盒裝</strong>（單買 1 盒 NT$80，每 2 盒優惠 NT$150），或直接訂購<strong>整箱（含紙箱約 11 斤）NT$400／箱</strong>（校內自取免加運費），如需代領請於備註註明。
+                  <strong class="text-tomato-700 font-bold">下週三（12/30）會載 100 盒來「餐飲技術學程」販售，要現場取貨的請把握！</strong>建議<strong class="text-slate-900 font-semibold">先預訂確定能拿到蕃茄</strong>（取貨現場付現）。可選購<strong>盒裝</strong>（單買 1 盒 NT$80，每 2 盒優惠 NT$150），或直接訂購<strong>整箱（含紙箱約 11 斤）NT$400／箱</strong>（校內自取免加運費），如需代領請於備註註明。
                 </p>
               </div>
             </div>
@@ -639,9 +639,9 @@
             <div id="pickup-info-card" class="bg-vine-50/70 p-4 rounded-2xl border border-vine-200 flex items-start gap-3">
               <span id="pickup-info-icon" class="text-xl mt-0.5">🏫</span>
               <div class="text-xs sm:text-sm text-slate-700 space-y-1">
-                <div id="pickup-info-title" class="font-bold text-vine-900">校內自取時間與地點</div>
-                <p id="pickup-info-line1">預計取貨：<strong class="text-tomato-700">2026/12/30（下週三）中午</strong></p>
-                <p id="pickup-info-line2">取貨方式：<strong class="text-slate-900">南大附中校內指定地點自取（取貨付現）</strong></p>
+                <div id="pickup-info-title" class="font-bold text-vine-900">校內自取時間與地點（餐飲技術學程）</div>
+                <p id="pickup-info-line1">預計取貨：<strong class="text-tomato-700">2026/12/30（下週三）中午｜餐飲技術學程</strong></p>
+                <p id="pickup-info-line2">取貨方式：<strong class="text-slate-900">下週三會載 100 盒來餐飲技術學程販售，要現場取貨的請把握！先預訂確定能拿到蕃茄（取貨付現・免運）</strong></p>
               </div>
             </div>
 
@@ -929,8 +929,8 @@
     const PRICE_DELIVERY_SHIPPING = 150; // 宅配郵寄：郵資 NT$150 / 箱（含運合計 NT$550）
     const STORAGE_KEY = "tomato_preorder_orders_2026";
     const OFFLINE_ADMIN_PIN = "8888";
-    const PICKUP_INFO_CAMPUS = "2026/12/30（下週三）中午｜南大附中校內指定地點自取";
-    const PICKUP_INFO_CAMPUS_CRATE = "2026/12/30（下週三）中午｜南大附中校內自取（整箱含紙箱11斤・免運）";
+    const PICKUP_INFO_CAMPUS = "2026/12/30（下週三）中午｜餐飲技術學程（載100盒現場販售，先預訂確定有貨）";
+    const PICKUP_INFO_CAMPUS_CRATE = "2026/12/30（下週三）中午｜餐飲技術學程自取（整箱含紙箱11斤・免運）";
     const PICKUP_INFO_DELIVERY = "宅配郵寄（全台可寄送）｜整箱（含紙箱11斤）$400＋郵資 $150（每箱含運 $550）";
 
     let isOfflineDemo = true;
@@ -1113,9 +1113,9 @@
         qtyUnitHint.textContent = "箱（含紙箱約 11 斤／箱，校內自取免運費）";
 
         pickupIcon.textContent = "🏫";
-        pickupTitle.textContent = "校內自取整箱說明（免運費）";
-        pickupLine1.innerHTML = '預計取貨：<strong class="text-tomato-700">2026/12/30（下週三）中午</strong>';
-        pickupLine2.innerHTML = '取貨方式：<strong class="text-slate-900">南大附中校內指定地點自取（取貨付現，整箱含紙箱約 11 斤・免運費）</strong>';
+        pickupTitle.textContent = "校內自取整箱說明（餐飲技術學程・免運費）";
+        pickupLine1.innerHTML = '預計取貨：<strong class="text-tomato-700">2026/12/30（下週三）中午｜餐飲技術學程</strong>';
+        pickupLine2.innerHTML = '取貨方式：<strong class="text-slate-900">下週三會載 100 盒來餐飲技術學程販售，要現場取貨的請把握！先預訂確定能拿到蕃茄（整箱含紙箱約 11 斤・取貨付現免運）</strong>';
       } else {
         qtyLabel.innerHTML = '訂購數量（校內自取盒裝：1 盒 $80 ｜ 2 盒優惠 $150） <span class="text-tomato-600">*</span>';
         plan1Title.textContent = "1 盒";
@@ -1128,9 +1128,9 @@
         qtyUnitHint.textContent = "盒（可直接輸入自訂盒數）";
 
         pickupIcon.textContent = "🏫";
-        pickupTitle.textContent = "校內自取時間與地點";
-        pickupLine1.innerHTML = '預計取貨：<strong class="text-tomato-700">2026/12/30（下週三）中午</strong>';
-        pickupLine2.innerHTML = '取貨方式：<strong class="text-slate-900">南大附中校內指定地點自取（取貨付現）</strong>';
+        pickupTitle.textContent = "校內自取時間與地點（餐飲技術學程）";
+        pickupLine1.innerHTML = '預計取貨：<strong class="text-tomato-700">2026/12/30（下週三）中午｜餐飲技術學程</strong>';
+        pickupLine2.innerHTML = '取貨方式：<strong class="text-slate-900">下週三會載 100 盒來餐飲技術學程販售，要現場取貨的請把握！先預訂確定能拿到蕃茄（取貨付現・免運）</strong>';
       }
 
       syncPlanButtonWithQty(selectedQuantity);
@@ -1392,12 +1392,12 @@
       } else if (isCampusCrate) {
         mAddressRow.classList.add("hidden");
         document.getElementById("m-address").textContent = "";
-        document.getElementById("m-pickup-info").innerHTML = "2026/12/30（三）中午<br>南大附中校內自取（整箱 11 斤・免運）";
+        document.getElementById("m-pickup-info").innerHTML = "2026/12/30（下週三）中午｜餐飲技術學程<br>整箱 11 斤自取免運（先預訂確定有貨）";
         document.getElementById("m-total-label").textContent = "總計應付金額（取貨付現・免運）";
       } else {
         mAddressRow.classList.add("hidden");
         document.getElementById("m-address").textContent = "";
-        document.getElementById("m-pickup-info").innerHTML = "2026/12/30（三）中午<br>南大附中校內指定地點自取";
+        document.getElementById("m-pickup-info").innerHTML = "2026/12/30（下週三）中午｜餐飲技術學程<br>校內自取（先預訂確定能拿到蕃茄）";
         document.getElementById("m-total-label").textContent = "總計應付金額（取貨付現）";
       }
 
@@ -1540,9 +1540,9 @@
       if (isDelivery) {
         deliveryInfoEl.textContent = `宅配郵寄（${orderObj.address}）`;
       } else if (isCampusCrate) {
-        deliveryInfoEl.textContent = "2026/12/30（三）中午・校內自取（整箱 11 斤・免運）";
+        deliveryInfoEl.textContent = "2026/12/30（三）中午・餐飲技術學程自取（整箱 11 斤・免運）";
       } else {
-        deliveryInfoEl.textContent = "2026/12/30（三）中午・校內自取（盒裝）";
+        deliveryInfoEl.textContent = "2026/12/30（三）中午・餐飲技術學程自取（盒裝）";
       }
 
       const modeMsg = document.getElementById("success-mode-msg");
